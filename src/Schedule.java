@@ -1,6 +1,7 @@
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalTime;
+import java.time.temporal.TemporalAdjusters;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -48,16 +49,26 @@ public class Schedule {
 
         // Implement scheduling logic here
         for (DayOfWeek day : DayOfWeek.values()) {
-            int[] blocks = getBlocksByDay(day);
+            LocalTime[][] blocks = getBlocksByDay(day);
 
             for (int i = 0; i < blocks.length; i++) {
-                int blockDuration = blocks[i];
+
+
                 for (int j = 0; j < tasks.size(); j++) {
                     Task task = tasks.get(j);
-                    if (task.getDueDate().getDayOfWeek().getValue() > day.getValue() && task.getDurationMin() <= blockDuration) {
+
+                    LocalTime start = blocks[i][0];
+                    LocalTime end = blocks[i][1];
+                    Duration blockDuration = Duration.between(start, end);
+
+                    if (blockDuration.isZero() || blockDuration.isNegative()) {
+                        break; // Skip this block if it has no duration
+                    }
+
+                    if (task.getDueDate().getDayOfWeek().getValue() > day.getValue() && task.getDurationMin() <= blockDuration.toMinutes()) {
                         // Schedule the task in this block
-                        IO.println("Scheduling task '" + task.getName() + "' with duration " + task.getDurationMin() + " minutes on " + day);
-                        blocks[i] -= task.getDurationMin();
+                        IO.println("Scheduling task '" + task.getName() + "' from " + start + " to " + start.plusMinutes(task.getDurationMin()) + " on " + LocalDate.now().with(TemporalAdjusters.nextOrSame(day)));
+                        blocks[i][0] = start.plusMinutes(task.getDurationMin()); // Update the start time of the block
                         // Remove the task from the list after scheduling
                         tasks.remove(j);
                         j--; // Lower the counter because we removed a task from the list
@@ -72,8 +83,8 @@ public class Schedule {
 
     }
 
-    private int[] getBlocksByDay(DayOfWeek day) {
-        ArrayList<Integer> timeBlocks = new ArrayList<Integer>();
+    private LocalTime[][] getBlocksByDay(DayOfWeek day) {
+        ArrayList<LocalTime[]> timeBlocks = new ArrayList<LocalTime[]>();
         for (int i = 0; i < events.size(); i++) {
             Event curr = events.get(i);
 
@@ -90,12 +101,11 @@ public class Schedule {
 
             LocalTime end = curr.getStart().toLocalTime();
 
-            Duration duration = Duration.between(start, end);
-            timeBlocks.add((int) duration.toMinutes());
+            timeBlocks.add(new LocalTime[]{start, end});
         }
 
-        timeBlocks.add((int) Duration.between(events.get(events.size() - 1).getEnd().toLocalTime(), endOfDay).toMinutes());
+        timeBlocks.add(new LocalTime[]{events.get(events.size() - 1).getEnd().toLocalTime(), endOfDay});
 
-        return timeBlocks.stream().mapToInt(i -> i).toArray();
+        return timeBlocks.toArray(new LocalTime[0][]);
     }
 }
