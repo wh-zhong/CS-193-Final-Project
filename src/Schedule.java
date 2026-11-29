@@ -48,6 +48,10 @@ public class Schedule {
         this.endOfDay = endOfDay;
     }
 
+    public void sortEvents() {
+        events.sort(Comparator.comparing(Event::getStart));
+    }
+
     public void calculateSchedule() {
         // Sort by due date
         // Done so that tasks with earlier due dates are scheduled first
@@ -110,7 +114,18 @@ public class Schedule {
             timeBlocks.add(new LocalTime[]{start, end});
         }
 
-        timeBlocks.add(new LocalTime[]{events.get(events.size() - 1).getEnd().toLocalTime(), endOfDay});
+        for (int i = events.size() - 1; i >= 0; i--) {
+            Event curr = events.get(i);
+
+            if (day != curr.getStart().getDayOfWeek()) {
+                continue;
+            }
+
+            LocalTime start = curr.getEnd().toLocalTime();
+
+            timeBlocks.add(new LocalTime[]{start, endOfDay});
+            break; // Only add the last block after the last event
+        }
 
         return timeBlocks.toArray(new LocalTime[0][]);
     }
