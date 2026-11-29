@@ -37,8 +37,8 @@ java Main
 
 ## Roadmap
 
-- [ ] Remember a weekly recurring schedule
-- [ ] Mark certain days as unavailable
+- [ X ] Remember a weekly recurring schedule
+- [ X ] Have a minimum amount of time between tasks/events
 
 ## Author
 
