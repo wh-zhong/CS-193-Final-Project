@@ -116,7 +116,10 @@ public class Schedule {
     }
 
     public void saveSchedule() {
-        try {ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("schedule.txt"));
+        try {ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("../bin/schedule.txt"));
+            out.writeObject(startOfDay);
+            out.writeObject(endOfDay);
+
             for (int i = 0; i < events.size(); i++) {
                 Event event = events.get(i);
                 out.writeObject(event);
@@ -130,7 +133,9 @@ public class Schedule {
     }
 
     public void loadSchedule() throws IOException, ClassNotFoundException {
-        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream("schedule.txt"))) {
+        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream("../bin/schedule.txt"))) {
+            startOfDay = (LocalTime) in.readObject();
+            endOfDay = (LocalTime) in.readObject();
             events.clear();
             while (true) {
                 try {
@@ -142,10 +147,8 @@ public class Schedule {
             }
             IO.println("Schedule loaded successfully.");
         } catch (IOException e) {
-            IO.println("Error loading schedule: " + e.getMessage());
             throw new IOException("Error loading schedule: " + e.getMessage());
         } catch (ClassNotFoundException e) {
-            IO.println("Error loading schedule: " + e.getMessage());
             throw new ClassNotFoundException("Error loading schedule: " + e.getMessage());
         }
     }
