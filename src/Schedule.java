@@ -1,3 +1,9 @@
+import java.io.EOFException;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalTime;
@@ -107,5 +113,45 @@ public class Schedule {
         timeBlocks.add(new LocalTime[]{events.get(events.size() - 1).getEnd().toLocalTime(), endOfDay});
 
         return timeBlocks.toArray(new LocalTime[0][]);
+    }
+
+    public void saveSchedule() {
+        try {ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("schedule.txt"));
+            for (int i = 0; i < events.size(); i++) {
+                Event event = events.get(i);
+                out.writeObject(event);
+            }
+
+            out.close();
+            IO.println("Schedule saved successfully.");
+        } catch (IOException e) {
+            IO.println("Error saving schedule: " + e.getMessage());
+        }
+    }
+
+    public void loadSchedule() throws IOException, ClassNotFoundException {
+        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream("schedule.txt"))) {
+            events.clear();
+            while (true) {
+                try {
+                    Event event = (Event) in.readObject();
+                    events.add(event);
+                } catch (EOFException e) {
+                    break; // End of file reached
+                }
+            }
+            IO.println("Schedule loaded successfully.");
+        } catch (IOException e) {
+            IO.println("Error loading schedule: " + e.getMessage());
+            throw new IOException("Error loading schedule: " + e.getMessage());
+        } catch (ClassNotFoundException e) {
+            IO.println("Error loading schedule: " + e.getMessage());
+            throw new ClassNotFoundException("Error loading schedule: " + e.getMessage());
+        }
+    }
+
+    public void clearSchedule() {
+        events.clear();
+        tasks.clear();
     }
 }

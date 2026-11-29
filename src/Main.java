@@ -11,8 +11,10 @@ public class Main {
 
         Schedule schedule = new Schedule(new ArrayList<Event>(), new ArrayList<Task>());
 
-        String startOfDayInput = IO.readln("Enter the start of your day (format: HH:mm) in military time: ");
         
+
+        String startOfDayInput = IO.readln("Enter the start of your day (format: HH:mm) in military time: ");
+
         LocalTime startOfDay = null;
         while (startOfDay == null) {
             try {
