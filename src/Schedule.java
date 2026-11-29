@@ -19,9 +19,20 @@ public class Schedule {
     private ArrayList<Event> events;
     private ArrayList<Task> tasks;
 
-    public Schedule(ArrayList<Event> events, ArrayList<Task> tasks) {
+    private int minTimeBetweenTasksMin;
+
+    public Schedule(ArrayList<Event> events, ArrayList<Task> tasks, int minTimeBetweenTasksMin) {
         this.events = events;
         this.tasks = tasks;
+        this.minTimeBetweenTasksMin = minTimeBetweenTasksMin;
+    }
+
+    public int getMinTimeBetweenTasksMin() {
+        return minTimeBetweenTasksMin;
+    }
+
+    public void setMinTimeBetweenTasksMin(int minTimeBetweenTasksMin) {
+        this.minTimeBetweenTasksMin = minTimeBetweenTasksMin;
     }
 
     public Event[] getEvents() {
@@ -75,10 +86,10 @@ public class Schedule {
                         break; // Skip this block if it has no duration
                     }
 
-                    if (task.getDueDate().getDayOfWeek().getValue() > day.getValue() && task.getDurationMin() <= blockDuration.toMinutes()) {
+                    if (task.getDueDate().getDayOfWeek().getValue() > day.getValue() && task.getDurationMin() + minTimeBetweenTasksMin <= blockDuration.toMinutes()) {
                         // Schedule the task in this block
-                        IO.println("Scheduling task '" + task.getName() + "' from " + start + " to " + start.plusMinutes(task.getDurationMin()) + " on " + LocalDate.now().with(TemporalAdjusters.nextOrSame(day)));
-                        blocks[i][0] = start.plusMinutes(task.getDurationMin()); // Update the start time of the block
+                        IO.println("Scheduling task '" + task.getName() + "' from " + start.plusMinutes(minTimeBetweenTasksMin) + " to " + start.plusMinutes(task.getDurationMin()) + " on " + LocalDate.now().with(TemporalAdjusters.nextOrSame(day)));
+                        blocks[i][0] = start.plusMinutes(task.getDurationMin() + minTimeBetweenTasksMin); // Update the start time of the block
                         // Remove the task from the list after scheduling
                         tasks.remove(j);
                         j--; // Lower the counter because we removed a task from the list
@@ -132,6 +143,7 @@ public class Schedule {
 
     public void saveSchedule() {
         try {ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("../bin/schedule.txt"));
+            out.writeInt(minTimeBetweenTasksMin);
             out.writeObject(startOfDay);
             out.writeObject(endOfDay);
 
@@ -149,6 +161,7 @@ public class Schedule {
 
     public void loadSchedule() throws IOException, ClassNotFoundException {
         try (ObjectInputStream in = new ObjectInputStream(new FileInputStream("../bin/schedule.txt"))) {
+            minTimeBetweenTasksMin = in.readInt();
             startOfDay = (LocalTime) in.readObject();
             endOfDay = (LocalTime) in.readObject();
             events.clear();

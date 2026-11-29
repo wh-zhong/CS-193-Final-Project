@@ -10,7 +10,7 @@ public class Main {
     public static void main(String[] args) {
         IO.println("Wecome to your Scheduling Assistant!");
 
-        Schedule schedule = new Schedule(new ArrayList<Event>(), new ArrayList<Task>());
+        Schedule schedule = new Schedule(new ArrayList<Event>(), new ArrayList<Task>(), 15); // Default minimum time between tasks: 15 minutes
 
         boolean scheduleFound = false;
         try {
@@ -58,6 +58,23 @@ public class Main {
 
             schedule.setStartOfDay(startOfDay);
             schedule.setEndOfDay(endOfDay);
+
+            String minTimeInput = IO.readln("Enter the minimum time between tasks in minutes (default is 15): ");
+            int minTimeBetweenTasks = -1;
+            while (minTimeBetweenTasks == -1) {
+                try {
+                    minTimeBetweenTasks = Integer.parseInt(minTimeInput);
+
+                    if (minTimeBetweenTasks < 0) {
+                        minTimeBetweenTasks = -1; // Reset input to -1 to continue the loop
+                        IO.println("Invalid input. Please enter a non-negative number.");
+                        minTimeInput = IO.readln("Enter the minimum time between tasks in minutes (default is 15): ");
+                    }
+                } catch (NumberFormatException e) {
+                    IO.println("Invalid input. Please enter a valid number.");
+                    minTimeInput = IO.readln("Enter the minimum time between tasks in minutes (default is 15): ");
+                }
+            }
 
             int numEvents = -1;
             while (numEvents == -1) {
