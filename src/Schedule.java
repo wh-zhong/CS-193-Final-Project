@@ -51,6 +51,14 @@ public class Schedule {
         tasks.add(task);
     }
 
+    public LocalTime getStartOfDay() {
+        return startOfDay;
+    }
+
+    public LocalTime getEndOfDay() {
+        return endOfDay;
+    }
+
     public void setStartOfDay(LocalTime startOfDay) {
         this.startOfDay = startOfDay;
     }
@@ -68,34 +76,33 @@ public class Schedule {
         // Done so that tasks with earlier due dates are scheduled first
         tasks.sort(Comparator.comparing(Task::getDueDate));
 
-        // Implement scheduling logic here
         for (DayOfWeek day : DayOfWeek.values()) {
             LocalTime[][] blocks = getBlocksByDay(day);
 
             for (int i = 0; i < blocks.length; i++) {
-
-
                 for (int j = 0; j < tasks.size(); j++) {
                     Task task = tasks.get(j);
 
+                    //We calculate start and end times here instead of in the outer loop, because we modify the blocks array after scheduling tasks
                     LocalTime start = blocks[i][0];
                     LocalTime end = blocks[i][1];
                     Duration blockDuration = Duration.between(start, end);
 
                     if (blockDuration.isZero() || blockDuration.isNegative()) {
-                        break; // Skip this block if it has no duration
+                        break;
                     }
 
                     if (task.getDueDate().getDayOfWeek().getValue() > day.getValue() && task.getDurationMin() + minTimeBetweenTasksMin <= blockDuration.toMinutes()) {
-                        // Schedule the task in this block
                         IO.println("Scheduling task '" + task.getName() + "' from " + start.plusMinutes(minTimeBetweenTasksMin) + " to " + start.plusMinutes(task.getDurationMin()) + " on " + LocalDate.now().with(TemporalAdjusters.nextOrSame(day)));
-                        blocks[i][0] = start.plusMinutes(task.getDurationMin() + minTimeBetweenTasksMin); // Update the start time of the block
+                        blocks[i][0] = start.plusMinutes(task.getDurationMin() + minTimeBetweenTasksMin);
                         // Remove the task from the list after scheduling
+                        // This is done to ensure that the same task isn't scheduled multiple times
                         tasks.remove(j);
                         j--; // Lower the counter because we removed a task from the list
                     } else if (task.getDueDate().getDayOfWeek().getValue() <= day.getValue()) {
                         IO.println("Task '" + task.getName() + "' with duration " + task.getDurationMin() + " minutes cannot be scheduled on " + day + " as its due date is before.");
                         tasks.remove(j);
+                        j--;
                         continue;
                     }
                 }
@@ -105,6 +112,8 @@ public class Schedule {
     }
 
     private LocalTime[][] getBlocksByDay(DayOfWeek day) {
+        // This algorithm assumes that events are sorted by their start time, so it's important to sort them before calling this method
+
         ArrayList<LocalTime[]> timeBlocks = new ArrayList<LocalTime[]>();
         for (int i = 0; i < events.size(); i++) {
             Event curr = events.get(i);
@@ -125,6 +134,7 @@ public class Schedule {
             timeBlocks.add(new LocalTime[]{start, end});
         }
 
+        // Get the last event of the day and add a block from its end to the end of the day
         for (int i = events.size() - 1; i >= 0; i--) {
             Event curr = events.get(i);
 
@@ -135,7 +145,7 @@ public class Schedule {
             LocalTime start = curr.getEnd().toLocalTime();
 
             timeBlocks.add(new LocalTime[]{start, endOfDay});
-            break; // Only add the last block after the last event
+            break;
         }
 
         return timeBlocks.toArray(new LocalTime[0][]);

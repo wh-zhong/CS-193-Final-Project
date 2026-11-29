@@ -10,7 +10,7 @@ public class Main {
     public static void main(String[] args) {
         IO.println("Wecome to your Scheduling Assistant!");
 
-        Schedule schedule = new Schedule(new ArrayList<Event>(), new ArrayList<Task>(), 15); // Default minimum time between tasks: 15 minutes
+        Schedule schedule = new Schedule(new ArrayList<Event>(), new ArrayList<Task>(), 15);
 
         boolean scheduleFound = false;
         try {
@@ -32,64 +32,16 @@ public class Main {
         }
 
         if (!scheduleFound) {
-            String startOfDayInput = IO.readln("Enter the start of your day (format: HH:mm) in military time: ");
-
-            LocalTime startOfDay = null;
-            while (startOfDay == null) {
-                try {
-                    startOfDay = LocalTime.parse(startOfDayInput);
-                } catch (Exception e) {
-                    IO.println("Invalid time format. Please use the format HH:mm.");
-                    startOfDayInput = IO.readln("Enter the start of your day (format: HH:mm) in military time: ");
-                }
-            }
-
-
-            String endOfDayInput = IO.readln("Enter the end of your day (format: HH:mm) in military time: ");
-            LocalTime endOfDay = null;
-            while (endOfDay == null) {
-                try {
-                    endOfDay = LocalTime.parse(endOfDayInput);
-                } catch (Exception e) {
-                    IO.println("Invalid time format. Please use the format HH:mm.");
-                    endOfDayInput = IO.readln("Enter the end of your day (format: HH:mm) in military time: ");
-                }
-            }
+            LocalTime startOfDay = getTime("Enter the start of your day (format: HH:mm) in military time: ");
+            LocalTime endOfDay = getTime("Enter the end of your day (format: HH:mm) in military time: ");
 
             schedule.setStartOfDay(startOfDay);
             schedule.setEndOfDay(endOfDay);
 
-            String minTimeInput = IO.readln("Enter the minimum time between tasks in minutes (default is 15): ");
-            int minTimeBetweenTasks = -1;
-            while (minTimeBetweenTasks == -1) {
-                try {
-                    minTimeBetweenTasks = Integer.parseInt(minTimeInput);
+            int minTimeBetweenTasks = getNonnegativeInt("Enter the minimum time between tasks in minutes: ");
+            schedule.setMinTimeBetweenTasksMin(minTimeBetweenTasks);
 
-                    if (minTimeBetweenTasks < 0) {
-                        minTimeBetweenTasks = -1; // Reset input to -1 to continue the loop
-                        IO.println("Invalid input. Please enter a non-negative number.");
-                        minTimeInput = IO.readln("Enter the minimum time between tasks in minutes (default is 15): ");
-                    }
-                } catch (NumberFormatException e) {
-                    IO.println("Invalid input. Please enter a valid number.");
-                    minTimeInput = IO.readln("Enter the minimum time between tasks in minutes (default is 15): ");
-                }
-            }
-
-            int numEvents = -1;
-            while (numEvents == -1) {
-                try {
-                    numEvents = Integer.parseInt(IO.readln("Please enter the number of events you would like to add: "));
-
-                    if (numEvents < 0) {
-                        numEvents = -1; // Reset input to -1 to continue the loop
-                        IO.println("Invalid input. Please enter a non-negative number.");
-                    }
-                } catch (NumberFormatException e) {
-                    IO.println("Invalid input. Please enter a valid number.");
-                    numEvents = -1; // Reset input to -1 to continue the loop
-                }
-            }
+            int numEvents = getNonnegativeInt("Please enter the number of events you would like to add: ");
 
             for (int i = 0; i < numEvents; i++) {
                 String day = IO.readln("Enter an integer representing the day of the week for event " + (i + 1) + " (0 = Monday, 6 = Sunday): ");
@@ -100,7 +52,7 @@ public class Main {
                         dayOfWeek = Integer.parseInt(day);
 
                         if (dayOfWeek < 0 || dayOfWeek > 6) {
-                            dayOfWeek = -1; // Reset input to -1 to continue the loop
+                            dayOfWeek = -1;
                             IO.println("Invalid input. Please enter an integer between 0 and 6.");
                             day = IO.readln("Enter an integer representing the day of the week for event " + (i + 1) + " (0 = Monday, 6 = Sunday): ");
                         }
@@ -110,29 +62,20 @@ public class Main {
                     }
                 }
 
-                String startTimeInput = IO.readln("Enter the start time for event " + (i + 1) + " (format: HH:mm) in military time: ");
-                LocalTime startTime = null;
-                while (startTime == null) {
-                    try {
-                        startTime = LocalTime.parse(startTimeInput);
-                    } catch (Exception e) {
-                        IO.println("Invalid time format. Please use the format HH:mm.");
-                        startTimeInput = IO.readln("Enter the start time for event " + (i + 1) + " (format: HH:mm) in military time: ");
-                    }
+                LocalTime startTime = getTime("Enter the start time for event " + (i + 1) + " (format: HH:mm) in military time: ");
+                LocalTime endTime = getTime("Enter the end time for event " + (i + 1) + " (format: HH:mm) in military time: ");
+
+                if (startTime.isAfter(endTime) || startTime.equals(endTime)) {
+                    IO.println("Invalid input. Start time must be before end time.");
+                    startTime = getTime("Enter the start time for event " + (i + 1) + " (format: HH:mm) in military time: ");
+                    endTime = getTime("Enter the end time for event " + (i + 1) + " (format: HH:mm) in military time: ");
+                } else if (startTime.isBefore(schedule.getStartOfDay()) || endTime.isAfter(schedule.getEndOfDay()) || startTime.isAfter(schedule.getEndOfDay()) || endTime.isBefore(schedule.getStartOfDay())) {
+                    IO.println("Invalid input. Event times must be within the bounds of your day.");
+                    startTime = getTime("Enter the start time for event " + (i + 1) + " (format: HH:mm) in military time: ");
+                    endTime = getTime("Enter the end time for event " + (i + 1) + " (format: HH:mm) in military time: ");
                 }
 
-                String endTimeInput = IO.readln("Enter the end time for event " + (i + 1) + " (format: HH:mm) in military time: ");
-                LocalTime endTime = null;
-                while (endTime == null) {
-                    try {
-                        endTime = LocalTime.parse(endTimeInput);
-                    } catch (Exception e) {
-                        IO.println("Invalid time format. Please use the format HH:mm.");
-                        endTimeInput = IO.readln("Enter the end time for event " + (i + 1) + " (format: HH:mm) in military time: ");
-                    }
-                }
-
-                DayOfWeek dayOfWeekEnum = DayOfWeek.of(dayOfWeek + 1); // Convert to DayOfWeek enum (1 = Monday, 7 = Sunday)
+                DayOfWeek dayOfWeekEnum = DayOfWeek.of(dayOfWeek + 1);
                 LocalDateTime start = startTime.atDate(LocalDate.now().with(TemporalAdjusters.nextOrSame(dayOfWeekEnum)));
                 LocalDateTime end = endTime.atDate(LocalDate.now().with(TemporalAdjusters.nextOrSame(dayOfWeekEnum)));
 
@@ -148,40 +91,15 @@ public class Main {
             if (saveSchedule.equalsIgnoreCase("Y")) {
                 schedule.saveSchedule();
             }
+
+            // This method is important because it ensures that events are sorted by their start time, which is crucial for the scheduling algorithm to work correctly.
+            schedule.sortEvents();
         }
         
-        int numTasks = -1;
-        while (numTasks == -1) {
-            try {
-                numTasks = Integer.parseInt(IO.readln("Please enter the number of tasks you would like to add: "));
-
-                if (numTasks < 0) {
-                    numTasks = -1; // Reset input to -1 to continue the loop
-                    IO.println("Invalid input. Please enter a non-negative number.");
-                }
-            } catch (NumberFormatException e) {
-                IO.println("Invalid input. Please enter a valid number.");
-                numTasks = -1; // Reset input to -1 to continue the loop
-            }
-        }
+        int numTasks = getNonnegativeInt("Please enter the number of tasks you would like to add: ");
 
         for (int i = 0; i < numTasks; i++) {
-            String durationInput = IO.readln("Enter the duration in minutes for task " + (i + 1) + ": ");
-            int duration = -1;
-            while (duration == -1) {
-                try {
-                    duration = Integer.parseInt(durationInput);
-
-                    if (duration <= 0) {
-                        duration = -1; // Reset input to -1 to continue the loop
-                        IO.println("Invalid input. Please enter a positive number.");
-                        durationInput = IO.readln("Enter the duration in minutes for task " + (i + 1) + ": ");
-                    }
-                } catch (NumberFormatException e) {
-                    IO.println("Invalid input. Please enter a valid number.");
-                    durationInput = IO.readln("Enter the duration in minutes for task " + (i + 1) + ": ");
-                }
-            }
+            int duration = getNonnegativeInt("Enter the duration in minutes for task " + (i + 1) + ": ");
 
 
             int dayOfWeek = -1;
@@ -191,7 +109,7 @@ public class Main {
                     dayOfWeek = Integer.parseInt(day);
 
                     if (dayOfWeek < 0 || dayOfWeek > 6) {
-                        dayOfWeek = -1; // Reset input to -1 to continue the loop
+                        dayOfWeek = -1;
                         IO.println("Invalid input. Please enter an integer between 0 and 6.");
                         day = IO.readln("Enter an integer representing the day of the week for event " + (i + 1) + " (0 = Monday, 6 = Sunday): ");
                     }
@@ -201,7 +119,7 @@ public class Main {
                 }
             }
 
-            DayOfWeek dayOfWeekEnum = DayOfWeek.of(dayOfWeek + 1); // Convert to DayOfWeek enum (1 = Monday, 7 = Sunday)
+            DayOfWeek dayOfWeekEnum = DayOfWeek.of(dayOfWeek + 1);
             LocalDate dueDate = LocalDate.now().with(TemporalAdjusters.nextOrSame(dayOfWeekEnum));
 
             String name = IO.readln("Enter the name for task " + (i + 1) + " (Leave this blank for no description): ");
@@ -213,5 +131,35 @@ public class Main {
         }
 
         schedule.calculateSchedule();
+    }
+
+    private static int getNonnegativeInt(String message) {
+        int value = -1;
+        while (value == -1) {
+            try {
+                value = Integer.parseInt(IO.readln(message));
+                if (value < 0) {
+                    value = -1;
+                    IO.println("Invalid input. Please enter a non-negative integer.");
+                }
+            } catch (NumberFormatException e) {
+                IO.println("Invalid input. Please enter a valid integer.");
+            }
+        }
+        return value;
+    }
+
+    private static LocalTime getTime(String message) {
+        String input = IO.readln(message);
+        LocalTime time = null;
+        while (time == null) {
+            try {
+                time = LocalTime.parse(input);
+            } catch (Exception e) {
+                IO.println("Invalid time format. Please use the format HH:mm.");
+                input = IO.readln(message);
+            }
+        }
+        return time;
     }
 }
