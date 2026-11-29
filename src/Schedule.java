@@ -49,19 +49,20 @@ public class Schedule {
         // Implement scheduling logic here
         for (DayOfWeek day : DayOfWeek.values()) {
             int[] blocks = getBlocksByDay(day);
-            
+
             for (int i = 0; i < blocks.length; i++) {
                 int blockDuration = blocks[i];
                 for (int j = 0; j < tasks.size(); j++) {
                     Task task = tasks.get(j);
-                    if (task.getDueDate().getDayOfWeek().compareTo(day) < 0 && task.getDurationMin() <= blockDuration) {
+                    if (task.getDueDate().getDayOfWeek().getValue() > day.getValue() && task.getDurationMin() <= blockDuration) {
                         // Schedule the task in this block
-                        System.out.println("Scheduling task with duration " + task.getDurationMin() + " minutes on " + day);
+                        IO.println("Scheduling task '" + task.getName() + "' with duration " + task.getDurationMin() + " minutes on " + day);
+                        blocks[i] -= task.getDurationMin();
                         // Remove the task from the list after scheduling
                         tasks.remove(j);
-                        break; // Move to the next block after scheduling a task
-                    } else if (task.getDueDate().getDayOfWeek().compareTo(day) > 0) {
-                        System.out.println("Task with duration " + task.getDurationMin() + " minutes cannot be scheduled on " + day + " as its due date is later.");
+                        j--; // Lower the counter because we removed a task from the list
+                    } else if (task.getDueDate().getDayOfWeek().getValue() <= day.getValue()) {
+                        IO.println("Task '" + task.getName() + "' with duration " + task.getDurationMin() + " minutes cannot be scheduled on " + day + " as its due date is before.");
                         tasks.remove(j);
                         continue;
                     }

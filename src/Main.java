@@ -136,7 +136,7 @@ public class Main {
 
 
             int dayOfWeek = -1;
-            String day = IO.readln("Enter an integer representing the day of the week for event " + (i + 1) + " (0 = Monday, 6 = Sunday): ");
+            String day = IO.readln("Enter an integer representing the day of the week when task " + (i + 1) + " is due (0 = Monday, 6 = Sunday): ");
             while (dayOfWeek == -1) {
                 try {
                     dayOfWeek = Integer.parseInt(day);
@@ -155,7 +155,14 @@ public class Main {
             DayOfWeek dayOfWeekEnum = DayOfWeek.of(dayOfWeek + 1); // Convert to DayOfWeek enum (1 = Monday, 7 = Sunday)
             LocalDate dueDate = LocalDate.now().with(TemporalAdjusters.nextOrSame(dayOfWeekEnum));
 
-            schedule.addTask(new Task(duration, dueDate));
+            String name = IO.readln("Enter the name for task " + (i + 1) + " (Leave this blank for no description): ");
+            if (name.trim().isEmpty()) {
+                name = Integer.toString(i + 1);
+            }
+
+            schedule.addTask(new Task(duration, dueDate, name.trim()));
         }
+
+        schedule.calculateSchedule();
     }
 }

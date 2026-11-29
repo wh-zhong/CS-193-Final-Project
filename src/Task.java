@@ -3,10 +3,12 @@ import java.time.LocalDate;
 public class Task {
     private int durationMin;
     private LocalDate dueDate; 
+    private String name;
 
-    public Task(int durationMin, LocalDate dueDate) {
+    public Task(int durationMin, LocalDate dueDate, String name) {
         this.durationMin = durationMin;
         this.dueDate = dueDate;
+        this.name = name;
     }
 
     public int getDurationMin() {
@@ -15,5 +17,9 @@ public class Task {
 
     public LocalDate getDueDate() {
         return dueDate;
+    }
+
+    public String getName() {
+        return name;
     }
 }
