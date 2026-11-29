@@ -1,3 +1,9 @@
+import java.io.EOFException;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalTime;
@@ -40,6 +46,10 @@ public class Schedule {
 
     public void setEndOfDay(LocalTime endOfDay) {
         this.endOfDay = endOfDay;
+    }
+
+    public void sortEvents() {
+        events.sort(Comparator.comparing(Event::getStart));
     }
 
     public void calculateSchedule() {
@@ -104,8 +114,62 @@ public class Schedule {
             timeBlocks.add(new LocalTime[]{start, end});
         }
 
-        timeBlocks.add(new LocalTime[]{events.get(events.size() - 1).getEnd().toLocalTime(), endOfDay});
+        for (int i = events.size() - 1; i >= 0; i--) {
+            Event curr = events.get(i);
+
+            if (day != curr.getStart().getDayOfWeek()) {
+                continue;
+            }
+
+            LocalTime start = curr.getEnd().toLocalTime();
+
+            timeBlocks.add(new LocalTime[]{start, endOfDay});
+            break; // Only add the last block after the last event
+        }
 
         return timeBlocks.toArray(new LocalTime[0][]);
+    }
+
+    public void saveSchedule() {
+        try {ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("../bin/schedule.txt"));
+            out.writeObject(startOfDay);
+            out.writeObject(endOfDay);
+
+            for (int i = 0; i < events.size(); i++) {
+                Event event = events.get(i);
+                out.writeObject(event);
+            }
+
+            out.close();
+            IO.println("Schedule saved successfully.");
+        } catch (IOException e) {
+            IO.println("Error saving schedule: " + e.getMessage());
+        }
+    }
+
+    public void loadSchedule() throws IOException, ClassNotFoundException {
+        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream("../bin/schedule.txt"))) {
+            startOfDay = (LocalTime) in.readObject();
+            endOfDay = (LocalTime) in.readObject();
+            events.clear();
+            while (true) {
+                try {
+                    Event event = (Event) in.readObject();
+                    events.add(event);
+                } catch (EOFException e) {
+                    break; // End of file reached
+                }
+            }
+            IO.println("Schedule loaded successfully.");
+        } catch (IOException e) {
+            throw new IOException("Error loading schedule: " + e.getMessage());
+        } catch (ClassNotFoundException e) {
+            throw new ClassNotFoundException("Error loading schedule: " + e.getMessage());
+        }
+    }
+
+    public void clearSchedule() {
+        events.clear();
+        tasks.clear();
     }
 }
