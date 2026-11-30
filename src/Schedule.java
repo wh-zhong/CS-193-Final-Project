@@ -100,7 +100,7 @@ public class Schedule {
                         tasks.remove(j);
                         j--; // Lower the counter because we removed a task from the list
                     } else if (task.getDueDate().getDayOfWeek().getValue() <= day.getValue()) {
-                        IO.println("Task '" + task.getName() + "' with duration " + task.getDurationMin() + " minutes cannot be scheduled on " + day + " as its due date is before.");
+                        IO.println("Task '" + task.getName() + "' cannot be scheduled");
                         tasks.remove(j);
                         j--;
                         continue;
@@ -146,6 +146,11 @@ public class Schedule {
 
             timeBlocks.add(new LocalTime[]{start, endOfDay});
             break;
+        }
+
+        // No events this day, so the whole day is free, so we add a block from start to end of day
+        if (timeBlocks.isEmpty()) {
+            timeBlocks.add(new LocalTime[]{startOfDay, endOfDay});
         }
 
         return timeBlocks.toArray(new LocalTime[0][]);

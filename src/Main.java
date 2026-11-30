@@ -111,11 +111,11 @@ public class Main {
                     if (dayOfWeek < 0 || dayOfWeek > 6) {
                         dayOfWeek = -1;
                         IO.println("Invalid input. Please enter an integer between 0 and 6.");
-                        day = IO.readln("Enter an integer representing the day of the week for event " + (i + 1) + " (0 = Monday, 6 = Sunday): ");
+                        day = IO.readln("Enter an integer representing the day of the week when task " + (i + 1) + " is due (0 = Monday, 6 = Sunday): ");
                     }
                 } catch (NumberFormatException e) {
                     IO.println("Invalid input. Please enter a valid integer.");
-                    day = IO.readln("Enter an integer representing the day of the week for event " + (i + 1) + " (0 = Monday, 6 = Sunday): ");
+                    day = IO.readln("Enter an integer representing the day of the week when task " + (i + 1) + " is due (0 = Monday, 6 = Sunday): ");
                 }
             }
 
