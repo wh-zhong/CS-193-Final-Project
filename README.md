@@ -38,7 +38,7 @@ java Main
 ```
 
 Example Usage
-```bash
+```
 >>java Main
 Wecome to your Scheduling Assistant!
 Enter the start of your day (format: HH:mm) in military time: 
