@@ -185,6 +185,8 @@ Scheduling task '2' from 20:50 to 22:35 on 2026-11-30
 
 - [X] Remember a weekly recurring schedule
 - [X] Have a minimum amount of time between tasks/events
+- [ ] Mark certain days as unavailable
+- [ ] If a task can't be completed display how much more time is needed
 
 ## Author
 
